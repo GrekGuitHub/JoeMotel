@@ -18,7 +18,7 @@ import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/promoter/presentation/screens/promoter_registration_screen.dart';
 import '../../features/promoter/presentation/screens/promoter_Commissions_screen.dart';
-import '../../features/promoter/presentation/screens/promoter_referalls._screendart';
+import '../../features/promoter/presentation/screens/promoter_referalls_screen.dart';
 import '../../features/promoter/presentation/screens/promoter_dashboard_screen.dart';
 
 
@@ -40,6 +40,7 @@ class AppRouter {
   static const String changePassword = '/changePassword';
   static const String editProfile = '/editprofile';
   static const String promoterDashboard = '/promoter-dashboard';
+ static const String promoterRegister = '/promoter-register';
   static const String promoterCommissions = '/promoter-commition';
   static const String promoterReferrals = '/promoter-referrals';
 
@@ -105,6 +106,9 @@ class AppRouter {
 
       case promoterDashboard:
         return MaterialPageRoute(builder: (_) => const PromoterDashboardScreen());
+
+      case promoterRegister:
+        return MaterialPageRoute(builder: (_) => const PromoterRegistrationScreen());
 
       case promoterCommissions:
         return MaterialPageRoute(builder: (_) => const PromoterCommissionsScreen());

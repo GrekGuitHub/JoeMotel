@@ -5,7 +5,8 @@ class RegisterRequest {
   final String phone;
   final String password;
   final String passwordConfirmation;
-  
+  final String? promoCode;  // ✅ NOUVEAU
+
   RegisterRequest({
     required this.firstName,
     required this.lastName,
@@ -13,6 +14,7 @@ class RegisterRequest {
     required this.phone,
     required this.password,
     required this.passwordConfirmation,
+    this.promoCode, // ✅ NOUVEAU
   });
   
   Map<String, dynamic> toJson() {
@@ -23,6 +25,7 @@ class RegisterRequest {
       'phone': phone,
       'password': password,
       'password_confirmation': passwordConfirmation,
+      if (promoCode != null && promoCode!.isNotEmpty) 'promo_code': promoCode,  // ✅ AJOUTE CETTE LIGNE
     };
   }
 }

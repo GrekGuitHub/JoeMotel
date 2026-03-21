@@ -68,7 +68,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: 24),
 
               // Menu options
-              ProfileMenu(user: user),
+              ProfileMenu(),
 
               const SizedBox(height: 24),
 

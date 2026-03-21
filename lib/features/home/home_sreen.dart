@@ -10,6 +10,7 @@ import 'widgets/quick_actions.dart';
 import 'widgets/promotions_carousel.dart';
 import 'widgets/recommended_rooms.dart';
 import 'widgets/motel_info_card.dart';
+import'../../core/router/app_router.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -71,6 +72,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const QuickActions(),
 
             const SizedBox(height: 24),
+            const SizedBox(height: 24),
+
+            // Bouton Devenir Promoteur
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pushNamed(context, AppRouter.promoterRegister);
+                },
+                icon: const Icon(Icons.local_taxi, color: Colors.black),
+                label: const Text(
+                  'Devenir Promoteur',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
 
             // Promotions carousel
             const PromotionsCarousel(),
@@ -148,9 +179,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           fontWeight: FontWeight.bold,
           fontSize: 12,
         ),
-        unselectedLabelStyle: const TextStyle(
-          fontSize: 12,
-        ),
+        unselectedLabelStyle: const TextStyle(fontSize: 12),
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined),

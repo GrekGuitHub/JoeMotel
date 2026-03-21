@@ -1,101 +1,191 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
-import '../../auth/domain/entities/user.dart';
+import '../../auth/presentation/providers/auth_provider.dart';
+import '../../auth/presentation/providers/auth_state.dart';
 
-class ProfileMenu extends StatelessWidget {
-  final User? user;
-
-  const ProfileMenu({super.key, this.user});
+class ProfileMenu extends ConsumerWidget {
+  const ProfileMenu({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authProvider);
+    final isPromoter = authState is AuthAuthenticated && authState.user.isPromoter;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Mon compte',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            'Menu',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: AppColors.primary,
                   fontWeight: FontWeight.bold,
                 ),
           ),
+          
+          const SizedBox(height: 16),
+          
+          //NOUVEAU - Si l'utilisateur est promoteur, afficher l'accès à l'espace promoteur
+       
+            _buildPromoterAccessCard(context),
+            const SizedBox(height: 16),
+         
+          
+          // Menu items normaux
+          _buildMenuItem(
+            context,
+            icon: Icons.person_outline,
+            title: 'Modifier le profil',
+            subtitle: 'Informations personnelles',
+            onTap: () {
+              Navigator.pushNamed(context, AppRouter.editProfile);
+            },
+          ),
+          
           const SizedBox(height: 12),
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppColors.primary.withOpacity(0.3),
-              ),
-            ),
-            child: Column(
-              children: [
-                _buildMenuItem(
-                  context,
-                  icon: Icons.person_outline,
-                  title: 'Modifier le profil',
-                  subtitle: 'Mettre à jour vos informations',
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRouter.editProfile);
-                  },
+          
+          _buildMenuItem(
+            context,
+            icon: Icons.lock_outline,
+            title: 'Mot de passe',
+            subtitle: 'Changer votre mot de passe',
+            onTap: () {
+              Navigator.pushNamed(context, AppRouter.changePassword);
+            },
+          ),
+          
+          const SizedBox(height: 12),
+          
+          _buildMenuItem(
+            context,
+            icon: Icons.history,
+            title: 'Historique',
+            subtitle: 'Vos réservations passées',
+            onTap: () {
+              Navigator.pushNamed(context, AppRouter.bookingsList);
+            },
+          ),
+          
+          const SizedBox(height: 12),
+          
+          _buildMenuItem(
+            context,
+            icon: Icons.notifications_outlined,
+            title: 'Notifications',
+            subtitle: 'Gérer les notifications',
+            onTap: () {
+              Navigator.pushNamed(context, AppRouter.setting);
+            },
+          ),
+          
+          const SizedBox(height: 12),
+          
+          _buildMenuItem(
+            context,
+            icon: Icons.help_outline,
+            title: 'Aide',
+            subtitle: 'Centre d\'aide et FAQ',
+            onTap: () {
+              // TODO: Navigate to help
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Centre d\'aide à venir'),
+                  backgroundColor: AppColors.primary,
                 ),
-                const Divider(height: 1, color: AppColors.border),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.lock_outline,
-                  title: 'Changer le mot de passe',
-                  subtitle: 'Modifier votre mot de passe',
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRouter.changePassword);
-                  },
-                ),
-                const Divider(height: 1, color: AppColors.border),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.history,
-                  title: 'Historique des réservations',
-                  subtitle: 'Voir toutes vos réservations',
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRouter.bookingsList);
-                  },
-                ),
-                const Divider(height: 1, color: AppColors.border),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.notifications_outlined,
-                  title: 'Notifications',
-                  subtitle: 'Gérer vos préférences',
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRouter.setting);
-                  },
-                ),
-                const Divider(height: 1, color: AppColors.border),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.help_outline,
-                  title: 'Aide et support',
-                  subtitle: 'Contactez-nous',
-                  onTap: () {
-                    _showContactDialog(context);
-                  },
-                ),
-                const Divider(height: 1, color: AppColors.border),
-                _buildMenuItem(
-                  context,
-                  icon: Icons.info_outline,
-                  title: 'À propos',
-                  subtitle: 'Version 1.0.0',
-                  onTap: () {
-                    _showAboutDialog(context);
-                  },
-                ),
-              ],
-            ),
+              );
+            },
+          ),
+          
+          const SizedBox(height: 12),
+          
+          _buildMenuItem(
+            context,
+            icon: Icons.info_outline,
+            title: 'À propos',
+            subtitle: 'Version et informations',
+            onTap: () {
+              // TODO: Navigate to about
+              showAboutDialog(
+                context: context,
+                applicationName: 'Joe & Joe Motel',
+                applicationVersion: '1.0.0',
+                applicationLegalese: '© 2026 Joe & Joe Motel',
+              );
+            },
           ),
         ],
+      ),
+    );
+  }
+
+  // ✅ NOUVEAU - Card d'accès à l'espace promoteur
+  Widget _buildPromoterAccessCard(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.pushNamed(context, AppRouter.promoterDashboard);
+      },
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: AppColors.goldGradient,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withOpacity(0.3),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.local_taxi,
+                color: Colors.white,
+                size: 30,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    'Espace Promoteur',
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Voir mon code promo et mes commissions',
+                    style: TextStyle(
+                      color: Colors.black87,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              color: Colors.black,
+              size: 20,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -107,175 +197,63 @@ class ProfileMenu extends StatelessWidget {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return ListTile(
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: AppColors.primary.withOpacity(0.2),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(icon, color: AppColors.primary, size: 22),
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: const TextStyle(
-          color: AppColors.textSecondary,
-          fontSize: 12,
-        ),
-      ),
-      trailing: const Icon(
-        Icons.chevron_right,
-        color: AppColors.textSecondary,
-      ),
+    return GestureDetector(
       onTap: onTap,
-    );
-  }
-
-  void _showContactDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: const Text(
-          'Aide et support',
-          style: TextStyle(color: AppColors.primary),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AppColors.primary.withOpacity(0.3),
+          ),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            _buildContactItem(
-              icon: Icons.phone,
-              title: 'Téléphone',
-              value: '+237 6XX XX XX XX',
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                color: AppColors.primary,
+                size: 24,
+              ),
             ),
-            const SizedBox(height: 12),
-            _buildContactItem(
-              icon: Icons.email,
-              title: 'Email',
-              value: 'support@joemotel.cm',
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            _buildContactItem(
-              icon: Icons.location_on,
-              title: 'Adresse',
-              value: 'Bonabéry, Douala',
+            const Icon(
+              Icons.arrow_forward_ios,
+              color: AppColors.textTertiary,
+              size: 16,
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Fermer',
-              style: TextStyle(color: AppColors.primary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContactItem({
-    required IconData icon,
-    required String title,
-    required String value,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, color: AppColors.primary, size: 20),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                ),
-              ),
-              Text(
-                value,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showAboutDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: const Text(
-          'Joe & Joe Motel',
-          style: TextStyle(color: AppColors.primary),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Version 1.0.0',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Application mobile de réservation de chambres',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Bonabéry, Douala\n4e arrondissement',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 13,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              '© 2026 Joe & Joe Motel\nTous droits réservés',
-              style: TextStyle(
-                color: AppColors.textTertiary,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Fermer',
-              style: TextStyle(color: AppColors.primary),
-            ),
-          ),
-        ],
       ),
     );
   }

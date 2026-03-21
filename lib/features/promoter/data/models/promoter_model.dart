@@ -171,7 +171,7 @@ class ReferralUserModel extends ReferralUser {
 class ReferralBookingModel extends ReferralBooking {
   ReferralBookingModel({
     required super.id,
-    required super.bookingCode,
+    super.bookingCode,  // ✅ CHANGÉ: optionnel maintenant
     required super.totalPrice,
     required super.status,
   });
@@ -179,7 +179,7 @@ class ReferralBookingModel extends ReferralBooking {
   factory ReferralBookingModel.fromJson(Map<String, dynamic> json) {
     return ReferralBookingModel(
       id: json['id'] as int,
-      bookingCode: json['booking_code'] as String? ?? json['code'] as String,
+      bookingCode: json['booking_code'] as String? ?? json['code'] as String?,  // ✅ CORRIGÉ: gérer les deux null
       totalPrice: (json['total_price'] as num? ?? json['total_amount'] as num).toDouble(),
       status: json['status'] as String,
     );

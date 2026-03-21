@@ -70,7 +70,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
   
-  // Register
+  // Register - ✅ MODIFIÉ avec support code promo
   Future<void> register({
     required String firstName,
     required String lastName,
@@ -78,6 +78,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String phone,
     required String password,
     required String passwordConfirmation,
+    String? promoCode,  // ✅ NOUVEAU paramètre optionnel
   }) async {
     try {
       state = AuthLoading();
@@ -89,6 +90,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         phone: phone,
         password: password,
         passwordConfirmation: passwordConfirmation,
+        promoCode: promoCode,  // ✅ NOUVEAU
       );
       
       final user = await _repository.register(request);
@@ -154,4 +156,3 @@ final isAuthenticatedProvider = Provider<bool>((ref) {
   final authState = ref.watch(authProvider);
   return authState is AuthAuthenticated;
 });
-

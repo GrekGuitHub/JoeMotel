@@ -123,16 +123,15 @@ class ReferralUser {
   });
 }
 
-// Booking du parrainage
 class ReferralBooking {
   final int id;
-  final String bookingCode;
+  final String? bookingCode;  // ✅ CHANGÉ: String? au lieu de String
   final double totalPrice;
   final String status;
-
+ 
   ReferralBooking({
     required this.id,
-    required this.bookingCode,
+    this.bookingCode,  // ✅ CHANGÉ: optionnel
     required this.totalPrice,
     required this.status,
   });
